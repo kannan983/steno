@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steno Notes</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="pair" role="group" aria-label="View"><button id="notebook">Notebook</button><button id="pad">Steno pad</button></div>
+  <h1 id="title">Steno Notes</h1>
+  <button id="theme"></button>
+  <div class="pair" role="group" aria-label="Language"><button id="en">English</button><button id="ta" lang="ta">தமிழ்</button></div>
+  <button id="record" class="record">Record</button>
+</header>
+<main id="book">
+  <aside><input id="search" type="search" placeholder="Search" aria-label="Search notes"><div id="list"></div></aside>
+  <section>
+    <textarea id="text" aria-label="Note" placeholder="Press Record and say what is on your mind."></textarea>
+    <div id="tools"><button id="play"></button><span></span><button id="copy">Copy</button><button id="del">Delete</button></div>
+  </section>
+</main>
+<main id="sheet" hidden>
+  <div id="page"></div>
+  <footer><button id="prev">‹ Previous</button><button id="next">Next ›</button></footer>
+</main>
+<div id="pill" role="status" hidden><i></i><canvas id="wave" width="96" height="44"></canvas><span id="said"></span></div>
+</body>
+</html>

@@ -1,5 +1,9 @@
 target/
-models/
+/models/
+/app/models/*
+!/app/models/.gitkeep
+/app/gen/
 *.wav
+!/tests/*.wav
 .env
 .claude/

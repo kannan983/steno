@@ -1,6 +1,7 @@
 mod engine;
 mod notes;
 mod paste;
+mod platform;
 
 use engine::{Engine, Event};
 use gtk::{gdk, gio, glib, pango, prelude::*};
@@ -135,6 +136,15 @@ fn system_dark() -> bool {
     };
     ask().unwrap_or_else(|| gtk::Settings::default().is_some_and(|s| s.is_gtk_application_prefer_dark_theme()))
 }
+fn model_dir() -> std::path::PathBuf {
+    if let Some(d) = std::env::var_os("STENO_MODELS") { return d.into() }
+    let user = glib::user_data_dir().join("steno/models");
+    if user.exists() { user } else { "/usr/share/steno/models".into() }
+}
+impl Note {
+    fn time(&self) -> glib::DateTime { glib::DateTime::from_unix_local(self.ms / 1000).unwrap() }
+    fn day(&self) -> String { self.time().format("%Y-%m-%d").unwrap().into() }
+}
 fn today() -> String { glib::DateTime::now_local().unwrap().format("%Y-%m-%d").unwrap().into() }
 
 impl Ui {
@@ -264,7 +274,8 @@ impl Ui {
 
         // ---- state ----
         let lang = fs::read_to_string(config("lang")).ok().filter(|l| l == "ta").unwrap_or("en".into());
-        let engine = Engine::new(|ev| glib::MainContext::default().invoke(move || UI.with(|u| if let Some(ui) = u.get() { ui.on_engine(ev) })));
+        notes::set_dir(glib::user_data_dir().join("steno/notes"));
+        let engine = Engine::new(model_dir(), |ev| glib::MainContext::default().invoke(move || UI.with(|u| if let Some(ui) = u.get() { ui.on_engine(ev) })));
         engine.load(&lang);
         let ui = Rc::new(Ui {
             _hold: app.hold(), css, dark: Cell::new(false), dark_btn, engine, notes: RefCell::new(notes::load()), cur: Cell::new(None), filling: Cell::new(false), lang: RefCell::new(lang),
@@ -374,12 +385,10 @@ impl Ui {
             }
             Event::Done { text, audio } => {
                 let paste = self.recorded();
-                let peak = audio.iter().fold(0f32, |a, v| a.max(v.abs()));
-                // Speech that gave no text is kept as audio; a tap of the key or silence is not.
-                if text.is_empty() && (peak < 0.02 || audio.len() < 2 * engine::RATE) {
-                    return self.say(if peak < 0.001 && audio.len() > engine::RATE { "No sound from the microphone. Is it muted?" } else { "Didn't hear anything" });
-                }
-                let n = Note { ms: glib::real_time() / 1000, lang: self.lang.borrow().clone(), text: text.clone() };
+                let n = match notes::from_recording(glib::real_time() / 1000, &self.lang.borrow(), text.clone(), &audio) {
+                    Ok(n) => n,
+                    Err(why) => return self.say(why),
+                };
                 let saved = n.save_audio(&audio).and_then(|_| n.save());
                 let ms = n.ms;
                 self.notes.borrow_mut().insert(0, n);
@@ -480,10 +489,7 @@ impl Ui {
 
     // ---- notes ----
     fn refresh(self: &Rc<Ui>) { self.fill_list(); self.fill_pad() }
-    fn matching(&self, q: &str) -> Vec<Note> {
-        let q = q.trim().to_lowercase();
-        self.notes.borrow().iter().filter(|n| n.text.to_lowercase().contains(&q)).cloned().collect()
-    }
+    fn matching(&self, q: &str) -> Vec<Note> { notes::search(&self.notes.borrow(), q) }
     fn fill_list(&self) {
         self.filling.set(true);
         self.list.remove_all();

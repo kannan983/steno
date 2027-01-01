@@ -1,14 +1,12 @@
-//! Microphone and speech recognition, on their own thread.
-use std::io::Read;
-use std::path::PathBuf;
-use std::process::{Command, Stdio};
+//! Recording and speech recognition, on their own thread. Shared by the Linux app and the Tauri app.
+use crate::platform::Mic;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 use tinyasr::{Event as Asr, Models, Session, Word};
 
 pub const RATE: usize = 16_000;
-const CHUNK: usize = RATE / 25; // 40 ms
 
 pub enum Event {
     Live { text: String, level: f32 },
@@ -27,7 +25,7 @@ pub struct Engine {
 }
 
 impl Engine {
-    pub fn new(emit: impl Fn(Event) + Send + 'static) -> Engine {
+    pub fn new(dir: PathBuf, emit: impl Fn(Event) + Send + 'static) -> Engine {
         let (tx, rx) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
@@ -35,8 +33,8 @@ impl Engine {
             let mut models = None;
             for cmd in rx {
                 let r = match cmd {
-                    Cmd::Load(lang) => load(&mut models, &lang).map(|_| None),
-                    Cmd::Record { lang, words } => record(&mut models, &lang, &words, &flag, &emit).map(Some),
+                    Cmd::Load(lang) => load(&mut models, &dir, &lang).map(|_| None),
+                    Cmd::Record { lang, words } => record(&mut models, &dir, &lang, &words, &flag, &emit).map(Some),
                 };
                 match r {
                     Ok(Some((text, audio))) => emit(Event::Done { text, audio }),
@@ -59,19 +57,10 @@ impl Engine {
     }
 }
 
-fn model_dir() -> PathBuf {
-    if let Some(d) = std::env::var_os("STENO_MODELS") {
-        return d.into();
-    }
-    let user = gtk::glib::user_data_dir().join("steno/models");
-    if user.exists() { user } else { "/usr/share/steno/models".into() }
-}
-
 // Only one language model is kept in memory.
-fn load<'a>(slot: &'a mut Option<(String, Models)>, lang: &str) -> Result<&'a Models, String> {
+fn load<'a>(slot: &'a mut Option<(String, Models)>, d: &Path, lang: &str) -> Result<&'a Models, String> {
     if slot.as_ref().is_none_or(|(l, _)| l != lang) {
         *slot = None;
-        let d = model_dir();
         let file = if lang == "ta" { "ta-te-kn-ml.tzf" } else { "en-ru-uk.tzf" };
         let mut m = Models::load_file(d.join(file), d.join("silero_vad.onnx")).map_err(|e| format!("Speech model in {}: {e}", d.display()))?;
         m.set_para_file(Some(&d.join("tinypar.tpar")))?;
@@ -82,54 +71,41 @@ fn load<'a>(slot: &'a mut Option<(String, Models)>, lang: &str) -> Result<&'a Mo
 }
 
 fn record(
-    models: &mut Option<(String, Models)>, lang: &str, words: &[String], stop: &AtomicBool, emit: &impl Fn(Event),
+    models: &mut Option<(String, Models)>, dir: &Path, lang: &str, words: &[String], stop: &AtomicBool, emit: &impl Fn(Event),
 ) -> Result<(String, Vec<f32>), String> {
     // The microphone opens first, so nothing is missed while a model loads.
-    let mut mic = Command::new("parec")
-        .args(["--raw", "--format=float32le", "--rate=16000", "--channels=1", "--latency-msec=40", "--client-name=Steno"])
-        .stdout(Stdio::piped()).stderr(Stdio::null()).spawn()
-        .map_err(|e| format!("Cannot start parec (pulseaudio-utils): {e}"))?;
-    let mut out = mic.stdout.take().unwrap();
-    let (tx, rx) = mpsc::channel::<Vec<f32>>();
-    std::thread::spawn(move || {
-        let mut b = [0u8; CHUNK * 4];
-        while out.read_exact(&mut b).is_ok() {
-            let x = b.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect();
-            if tx.send(x).is_err() { break }
+    let (tx, rx) = mpsc::channel();
+    let mut mic = Some(Mic::open(tx)?);
+    let m = load(models, dir, lang)?;
+    let began = Instant::now();
+    let mut stopped: Option<Instant> = None;
+    let mut heard = false;
+    let next = || loop {
+        // Keep listening for a moment after the key is released: the last word is still in the sound buffer.
+        if stop.load(SeqCst) && stopped.get_or_insert_with(Instant::now).elapsed() > Duration::from_millis(200) { mic = None }
+        match rx.recv_timeout(Duration::from_millis(50)) {
+            Ok(x) => { heard = true; return Ok(Some(x)) }
+            Err(mpsc::RecvTimeoutError::Timeout) if !heard && began.elapsed() > Duration::from_secs(5) => return Err("The microphone sends no sound".into()),
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) if !heard && stopped.is_none() => return Err("No microphone found".into()),
+            Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(None),
         }
-    });
-    let r = listen(models, lang, words, stop, emit, &rx, &mut mic);
-    let _ = mic.kill();
-    let _ = mic.wait();
-    r
+    };
+    transcribe(m, lang, words, next, emit)
 }
 
-fn listen(
-    models: &mut Option<(String, Models)>, lang: &str, words: &[String], stop: &AtomicBool, emit: &impl Fn(Event),
-    rx: &mpsc::Receiver<Vec<f32>>, mic: &mut std::process::Child,
+/// Recognizes the audio that `next` gives, until it gives None.
+fn transcribe(
+    m: &Models, lang: &str, words: &[String], mut next: impl FnMut() -> Result<Option<Vec<f32>>, String>, emit: &impl Fn(Event),
 ) -> Result<(String, Vec<f32>), String> {
-    let mut s = Session::new(load(models, lang)?, lang, Default::default())?;
+    let mut s = Session::new(m, lang, Default::default())?;
     s.set_context_phrases(&words.iter().map(String::as_str).collect::<Vec<_>>(), 0.0);
     let (mut audio, mut sure, mut live) = (Vec::new(), Vec::new(), Vec::new());
-    let mut stopped: Option<Instant> = None;
-    loop {
-        // Keep listening for a moment after the key is released: the last word is still in the sound buffer.
-        if stop.load(SeqCst) && stopped.get_or_insert_with(Instant::now).elapsed() > Duration::from_millis(200) {
-            let _ = mic.kill();
-        }
-        match rx.recv_timeout(Duration::from_millis(50)) {
-            Ok(x) => {
-                let level = x.iter().fold(0f32, |a, v| a.max(v.abs()));
-                apply(s.push(&x), &mut sure, &mut live);
-                audio.extend(x);
-                emit(Event::Live { text: join(sure.iter().chain(&live)), level });
-            }
-            Err(mpsc::RecvTimeoutError::Timeout) => {}
-            Err(mpsc::RecvTimeoutError::Disconnected) => break,
-        }
-    }
-    if audio.is_empty() && stopped.is_none() {
-        return Err("No microphone found".into());
+    while let Some(x) = next()? {
+        let level = x.iter().fold(0f32, |a, v| a.max(v.abs()));
+        apply(s.push(&x), &mut sure, &mut live);
+        audio.extend(x);
+        emit(Event::Live { text: join(sure.iter().chain(&live)), level });
     }
     apply(s.finish(), &mut sure, &mut live);
     let text = join(sure.iter());
@@ -187,9 +163,32 @@ fn clean(s: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::clean;
+    use super::*;
+
+    /// Needs the speech models: STENO_MODELS=<folder> cargo test
+    fn hear(file: &str, lang: &str) -> String {
+        let dir = std::env::var_os("STENO_MODELS").expect("set STENO_MODELS to the folder with the speech models");
+        let wav = std::fs::read(Path::new(env!("STENO_TESTS")).join(file)).unwrap();
+        let data = wav.windows(4).position(|w| w == b"data").unwrap() + 8;
+        let pcm: Vec<f32> = wav[data..].chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect();
+        let mut chunks = pcm.chunks(RATE / 25).map(<[f32]>::to_vec);
+        let mut slot = None;
+        let m = load(&mut slot, Path::new(&dir), lang).unwrap();
+        transcribe(m, lang, &[], || Ok(chunks.next()), &|_| {}).unwrap().0
+    }
     #[test]
-    fn fillers() {
+    fn s1_english() {
+        let t = hear("en.wav", "en").to_lowercase();
+        for w in ["quilter", "apostle", "middle classes", "glad to welcome"] { assert!(t.contains(w), "{w:?} not in {t:?}") }
+    }
+    #[test]
+    fn s2_tamil() {
+        let t = hear("ta.wav", "ta");
+        for w in ["கலெக்டர்", "திருநெல்வேலி", "உத்தரவிட்டார்"] { assert!(t.contains(w), "{w:?} not in {t:?}") }
+        assert!(!t.ends_with('\''));
+    }
+    #[test]
+    fn s4_fillers() {
         assert_eq!(clean("Um, send the report."), "Send the report.");
         assert_eq!(clean("Send the, uh, report, uh."), "Send the, report.");
         assert_eq!(clean("The umbrella hums.\nUh yes."), "The umbrella hums.\nYes.");
