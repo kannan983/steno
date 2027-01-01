@@ -1,0 +1,15 @@
+@define-color text #1d2421;
+@define-color dim #5c6660;
+@define-color page #ffffff;
+@define-color side #f1f3f2;
+@define-color selected #d8e5df;
+@define-color control rgba(0,0,0,.07);
+@define-color hover rgba(0,0,0,.12);
+@define-color checked #ffffff;
+@define-color accent #1f6b52;
+@define-color on_accent #ffffff;
+@define-color stop #b63f36;
+@define-color paper #eef4e6;
+@define-color rule #b9cfae;
+@define-color margin #c8574e;
+@define-color time #55684f;

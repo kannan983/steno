@@ -15,7 +15,7 @@ Needs Rust, GTK 4.14+, gtk4-layer-shell, wl-clipboard and pulseaudio-utils; on W
 
 Bind these commands in your desktop: `steno start` (key down), `steno stop` (key up), `steno panel`, `steno lang`, `steno`.
 
-In the window: Ctrl+1 notebook, Ctrl+2 steno pad, Ctrl+3 quick panel, Ctrl+R record, Ctrl+L language, Ctrl+F search, Ctrl+P play, Ctrl+Shift+C copy, Ctrl+Delete delete, Alt+Left / Alt+Right previous / next day.
+In the window: Ctrl+1 notebook, Ctrl+2 steno pad, Ctrl+3 quick panel, Ctrl+R record, Ctrl+L language, Ctrl+D dark or light, Ctrl+F search, Ctrl+P play, Ctrl+Shift+C copy, Ctrl+Delete delete, Alt+Left / Alt+Right previous / next day.
 
 ## Files
 

@@ -57,6 +57,9 @@ fn main() -> glib::ExitCode {
 
 struct Ui {
     _hold: gio::ApplicationHoldGuard,
+    css: gtk::CssProvider,
+    dark: Cell<bool>,
+    dark_btn: gtk::Button,
     engine: Engine,
     notes: RefCell<Vec<Note>>,
     cur: Cell<Option<i64>>,     // the open note
@@ -121,12 +124,22 @@ fn one_line(text: &str) -> String {
     if t.is_empty() { "(no text)".into() } else { t }
 }
 fn config(name: &str) -> std::path::PathBuf { glib::user_config_dir().join("steno").join(name) }
+/// The desktop's own dark / light setting; the app follows it until the user picks one.
+fn system_dark() -> bool {
+    let ask = || {
+        let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
+        let args = ("org.freedesktop.appearance", "color-scheme").to_variant();
+        let r = bus.call_sync(Some("org.freedesktop.portal.Desktop"), "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "Read",
+            Some(&args), None, gio::DBusCallFlags::NONE, 1000, gio::Cancellable::NONE).ok()?;
+        Some(r.child_value(0).as_variant()?.as_variant()?.get::<u32>()? == 1)
+    };
+    ask().unwrap_or_else(|| gtk::Settings::default().is_some_and(|s| s.is_gtk_application_prefer_dark_theme()))
+}
 fn today() -> String { glib::DateTime::now_local().unwrap().format("%Y-%m-%d").unwrap().into() }
 
 impl Ui {
     fn new(app: &gtk::Application) -> Rc<Ui> {
         let css = gtk::CssProvider::new();
-        css.load_from_string(include_str!("style.css"));
         gtk::style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &css, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
 
         // ---- header ----
@@ -136,8 +149,10 @@ impl Ui {
         let record = [(); 2].map(|_| { let b = button("Record", "Ctrl+R"); b.add_css_class("record"); b });
         let bar = gtk::HeaderBar::builder().title_widget(&title).build();
         bar.pack_start(&view_box);
+        let dark_btn = button("", "Ctrl+D");
         bar.pack_end(&record[0]);
         bar.pack_end(&lang_box);
+        bar.pack_end(&dark_btn);
 
         // ---- notebook ----
         let search = gtk::SearchEntry::builder().placeholder_text("Search").tooltip_text("Ctrl+F").build();
@@ -252,7 +267,7 @@ impl Ui {
         let engine = Engine::new(|ev| glib::MainContext::default().invoke(move || UI.with(|u| if let Some(ui) = u.get() { ui.on_engine(ev) })));
         engine.load(&lang);
         let ui = Rc::new(Ui {
-            _hold: app.hold(), engine, notes: RefCell::new(notes::load()), cur: Cell::new(None), filling: Cell::new(false), lang: RefCell::new(lang),
+            _hold: app.hold(), css, dark: Cell::new(false), dark_btn, engine, notes: RefCell::new(notes::load()), cur: Cell::new(None), filling: Cell::new(false), lang: RefCell::new(lang),
             rec: Cell::new(None), ending: Cell::new(false), day: RefCell::new(today()), player: RefCell::new(None),
             levels: RefCell::new(VecDeque::from([0.0; 8])), pill_gen: Cell::new(0),
             win, title, views, view_btn, lang_btn, record, status, search, list, text, tools, play, sheet, prev, next,
@@ -260,6 +275,7 @@ impl Ui {
         });
         ui.connect(&copy, &del);
         ui.show_lang();
+        ui.set_dark(fs::read_to_string(config("theme")).map_or_else(|_| system_dark(), |t| t == "dark"));
         ui.set_view(fs::read_to_string(config("view")).is_ok_and(|v| v == "pad"));
         ui.refresh();
         ui.select(ui.notes.borrow().first().map(|n| n.ms));
@@ -271,6 +287,7 @@ impl Ui {
         for b in &self.record { on!(b, connect_clicked, |u| u.record_clicked()); }
         on!(self.view_btn[1], connect_toggled, |u| if !u.filling.get() { u.set_view(u.view_btn[1].is_active()) });
         on!(self.lang_btn[1], connect_toggled, |u| if !u.filling.get() { u.switch_lang(false) });
+        on!(self.dark_btn, connect_clicked, |u| u.switch_dark());
         on!(self.search, connect_search_changed, |u| u.fill_list());
         on!(copy, connect_clicked, |u| u.copy_note());
         on!(del, connect_clicked, |u| if let Some(ms) = u.cur.get() { u.delete(ms) });
@@ -297,7 +314,8 @@ impl Ui {
 
         // shortcuts
         type Act = fn(&Rc<Ui>);
-        let win: [(&str, Act); 13] = [
+        let win: [(&str, Act); 14] = [
+            ("<Ctrl>d", |u| u.switch_dark()),
             ("<Ctrl>1", |u| u.set_view(false)), ("<Ctrl>2", |u| u.set_view(true)), ("<Ctrl>3", |u| u.toggle_panel()),
             ("<Ctrl>r", |u| u.record_clicked()), ("<Ctrl>l", |u| u.switch_lang(false)),
             ("<Ctrl>f", |u| { u.set_view(false); u.search.grab_focus(); }), ("<Ctrl>p", |u| u.toggle_play()),
@@ -417,6 +435,17 @@ impl Ui {
         self.remember("lang", l);
         self.show_lang();
         if tell { self.say(if l == "ta" { "Tamil + English" } else { "English" }) }
+    }
+    fn switch_dark(&self) {
+        self.set_dark(!self.dark.get());
+        self.remember("theme", if self.dark.get() { "dark" } else { "light" });
+    }
+    fn set_dark(&self, dark: bool) {
+        self.dark.set(dark);
+        let colors = if dark { include_str!("dark.css") } else { include_str!("light.css") };
+        self.css.load_from_string(&format!("{colors}{}", include_str!("style.css")));
+        if let Some(s) = gtk::Settings::default() { s.set_gtk_application_prefer_dark_theme(dark) }
+        self.dark_btn.set_label(if dark { "Light" } else { "Dark" });
     }
     fn show_lang(&self) {
         let ta = *self.lang.borrow() == "ta";
@@ -588,8 +617,10 @@ impl Ui {
             row.add_controller(click);
             // A rule under every line of text: lines that mix Tamil and English are a little taller than others.
             let rules = gtk::DrawingArea::new();
-            rules.set_draw_func(move |_, c, w, h| {
-                c.set_source_rgb(0.725, 0.812, 0.682);
+            rules.add_css_class("rules");
+            rules.set_draw_func(move |a, c, w, h| {
+                let k = a.color();
+                c.set_source_rgb(k.red() as f64, k.green() as f64, k.blue() as f64);
                 let mut lines = t.layout().iter();
                 loop {
                     let (_, end) = lines.line_yrange();
