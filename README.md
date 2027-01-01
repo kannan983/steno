@@ -26,6 +26,15 @@ Quick panel:
 
 ![Quick panel](screenshots/quick-panel.png)
 
+Steno Notes on macOS and Windows:
+
+![Steno Notes on macOS](screenshots/notes-macos.png)
+![Steno Notes on Windows](screenshots/notes-windows.png)
+
+## Download
+
+Steno Notes for Windows and macOS: [Releases](https://github.com/kannan983/steno/releases). The apps are not signed yet; each release says how to open them. Steno for Linux is built from source, below.
+
 ## Build
 
     git clone https://github.com/kannan983/steno
