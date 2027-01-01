@@ -4,6 +4,23 @@ Hold a key, talk, release: the text lands in the app you are using. Works offlin
 
 Three views: a notebook, a steno pad (one page per day) and a quick panel to search and paste what you said earlier.
 
+While you hold the key:
+
+![The floating pill](screenshots/pill.png)
+
+Notebook, light and dark:
+
+![Notebook, light](screenshots/notebook-light.png)
+![Notebook, dark](screenshots/notebook-dark.png)
+
+Steno pad:
+
+![Steno pad](screenshots/steno-pad.png)
+
+Quick panel:
+
+![Quick panel](screenshots/quick-panel.png)
+
 ## Build
 
 Needs Rust, GTK 4.14+, gtk4-layer-shell, wl-clipboard and pulseaudio-utils; on Wayland desktops other than Hyprland also wtype.
