@@ -63,6 +63,36 @@ In the window: Ctrl+1 notebook, Ctrl+2 steno pad, Ctrl+3 quick panel, Ctrl+R rec
 - Notes: `~/.local/share/steno/notes`, one `.txt` and one `.wav` each
 - Your own words, one per line: `~/.config/steno/words.txt`
 
+## How it compares
+
+Steno's speech engine against three sizes of Whisper, a speech model many offline dictation apps use, on one laptop:
+
+![Steno needs the smallest download, the least memory and the least time; all three Whisper models get more words right](screenshots/comparison.svg)
+
+**Steno is the smallest and fastest here, and Whisper makes fewer mistakes.** Steno suits quick notes on an ordinary computer. If accuracy matters most, a larger Whisper model is better.
+
+<details><summary>How this was measured</summary>
+
+- 73 English clips, 8 minutes in total, from LibriSpeech: people reading books aloud in a quiet room. Everyday speech and other accents will give different numbers.
+- Intel i7-13700H, 4 threads, no GPU, January 2027. Whisper ran in whisper.cpp (c331e9c) with default settings; "large turbo" is large-v3-turbo-q5_0.
+- Time includes loading the model once, and is the better of two runs (one run for large turbo), with the laptop in light use. Whisper works in 30-second windows, so short clips cost it extra time. A GPU would make it much faster.
+- Memory is the peak of the speech engine alone, without Steno's window.
+- Both outputs went through Whisper's English text normalizer before counting wrong words.
+- Tamil has not been compared.
+
+</details>
+
+Other dictation apps, from their own pages in January 2027 ([Wispr Flow](https://wisprflow.ai/pricing), [its data controls](https://wisprflow.ai/data-controls), [Handy](https://github.com/cjpais/Handy)):
+
+| | Steno | Wispr Flow | Handy |
+|---|---|---|---|
+| Speech is processed | On your device | In the cloud | On your device |
+| Price | Free | Free with a weekly limit, or from $12 a month | Free |
+| Open source | Yes, Apache 2.0 | No | Yes, MIT |
+| Dictates into other apps | Linux only | Yes | Yes |
+| Systems | Linux, Windows, macOS | Windows, macOS, Linux, iPhone, iPad, Android | Windows, macOS, Linux |
+| Languages | English, Tamil with English | 100+ | Depends on the model chosen |
+
 ## Limits today, and what comes later
 
 | | Steno for Linux | Steno Notes, Windows | Steno Notes, macOS |

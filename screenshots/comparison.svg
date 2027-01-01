@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-labelledby="t d">
+<title id="t">Steno compared with Whisper on the same laptop</title>
+<desc id="d">Model download (MB): Steno 33, Whisper base 148, Whisper small 488, Whisper large turbo 574. Memory in use (MB): Steno 120, Whisper base 283, Whisper small 751, Whisper large turbo 806. Time to transcribe one clip (seconds for 6.6 s of speech on average): Steno 0.2, Whisper base 1.1, Whisper small 4.0, Whisper large turbo 22.3. Wrong words (% of English words): Steno 9.7, Whisper base 8.2, Whisper small 5.7, Whisper large turbo 3.1.</desc>
+<style>
+.bg{fill:#fff}.h{fill:#191919;font-weight:600;font-size:16px}.u{fill:#666;font-size:12.5px}.n{fill:#191919;font-size:13.5px}.me{font-weight:600}.v{fill:#191919;font-size:13.5px}.b{fill:#a3aba7}.s{fill:#1f6b52}.ax{stroke:#d4d8d6}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){.bg{fill:#191919}.h,.n,.v{fill:#efefef}.u{fill:#9c9c9c}.b{fill:#68716c}.s{fill:#3fae88}.ax{stroke:#3a3f3c}}
+</style><rect class="bg" width="100%" height="100%" rx="10"/>
+<text class="h" x="28" y="40">Model download</text><text class="u" x="28" y="60">MB, less is better</text>
+<text class="n me" x="160" y="92" text-anchor="end">Steno</text><path class="s" d="M170 78h8.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-8.1z"/><text class="v" x="190.1" y="92">33</text>
+<text class="n" x="160" y="125" text-anchor="end">Whisper base</text><path class="b" d="M170 111h50.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-50.1z"/><text class="v" x="232.1" y="125">148</text>
+<text class="n" x="160" y="158" text-anchor="end">Whisper small</text><path class="b" d="M170 144h174.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-174.5z"/><text class="v" x="356.5" y="158">488</text>
+<text class="n" x="160" y="191" text-anchor="end">Whisper large turbo</text><path class="b" d="M170 177h206.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-206.0z"/><text class="v" x="388.0" y="191">574</text>
+<path class="ax" d="M169.5 72v132"/>
+<text class="h" x="478" y="40">Memory in use</text><text class="u" x="478" y="60">MB, less is better</text>
+<text class="n me" x="610" y="92" text-anchor="end">Steno</text><path class="s" d="M620 78h27.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-27.3z"/><text class="v" x="659.3" y="92">120</text>
+<text class="n" x="610" y="125" text-anchor="end">Whisper base</text><path class="b" d="M620 111h69.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-69.7z"/><text class="v" x="701.7" y="125">283</text>
+<text class="n" x="610" y="158" text-anchor="end">Whisper small</text><path class="b" d="M620 144h191.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-191.7z"/><text class="v" x="823.7" y="158">751</text>
+<text class="n" x="610" y="191" text-anchor="end">Whisper large turbo</text><path class="b" d="M620 177h206.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-206.0z"/><text class="v" x="838.0" y="191">806</text>
+<path class="ax" d="M619.5 72v132"/>
+<text class="h" x="28" y="262">Time to transcribe one clip</text><text class="u" x="28" y="282">seconds for 6.6 s of speech on average, less is better</text>
+<text class="n me" x="160" y="314" text-anchor="end">Steno</text><path class="s" d="M170 300h1.5a1.5 1.5 0 0 1 1.5 1.5v15.0a1.5 1.5 0 0 1 -1.5 1.5h-1.5z"/><text class="v" x="181.0" y="314">0.2</text>
+<text class="n" x="160" y="347" text-anchor="end">Whisper base</text><path class="b" d="M170 333h6.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-6.7z"/><text class="v" x="188.7" y="347">1.1</text>
+<text class="n" x="160" y="380" text-anchor="end">Whisper small</text><path class="b" d="M170 366h33.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-33.6z"/><text class="v" x="215.6" y="380">4.0</text>
+<text class="n" x="160" y="413" text-anchor="end">Whisper large turbo</text><path class="b" d="M170 399h206.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-206.0z"/><text class="v" x="388.0" y="413">22.3</text>
+<path class="ax" d="M169.5 294v132"/>
+<text class="h" x="478" y="262">Wrong words</text><text class="u" x="478" y="282">% of English words, less is better</text>
+<text class="n me" x="610" y="314" text-anchor="end">Steno</text><path class="s" d="M620 300h206.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-206.0z"/><text class="v" x="838.0" y="314">9.7</text>
+<text class="n" x="610" y="347" text-anchor="end">Whisper base</text><path class="b" d="M620 333h173.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-173.5z"/><text class="v" x="805.5" y="347">8.2</text>
+<text class="n" x="610" y="380" text-anchor="end">Whisper small</text><path class="b" d="M620 366h119.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-119.4z"/><text class="v" x="751.4" y="380">5.7</text>
+<text class="n" x="610" y="413" text-anchor="end">Whisper large turbo</text><path class="b" d="M620 399h63.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-63.1z"/><text class="v" x="695.1" y="413">3.1</text>
+<path class="ax" d="M619.5 294v132"/>
+</svg>
