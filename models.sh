@@ -5,7 +5,7 @@ rev=388ffb2
 cd "$(dirname "$0")"
 if [ ! -d ../tinyasr ]; then
   git clone -q --filter=blob:none --no-checkout https://github.com/dkaraush/tinyasr ../tinyasr
-  git -C ../tinyasr sparse-checkout set --no-cone /src /Cargo.toml /LICENSE
+  git -C ../tinyasr sparse-checkout set --no-cone src/ Cargo.toml LICENSE
   git -C ../tinyasr checkout -q "$rev"
 fi
 mkdir -p "$1"

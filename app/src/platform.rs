@@ -39,7 +39,18 @@ impl Downsample {
         Downsample { rate, channels, pos: 0, sum: 0.0, n: 0 }
     }
     fn push(&mut self, x: &[f32]) -> Vec<f32> {
-        todo!()
+        let mut out = Vec::with_capacity(x.len() / self.channels * RATE / self.rate + 1);
+        for frame in x.chunks_exact(self.channels) {
+            self.sum += frame.iter().sum::<f32>() / self.channels as f32;
+            self.n += 1;
+            self.pos += RATE;
+            while self.pos >= self.rate {
+                self.pos -= self.rate;
+                out.push(self.sum / self.n as f32);
+                if self.pos < self.rate { self.sum = 0.0; self.n = 0 }
+            }
+        }
+        out
     }
 }
 

@@ -55,12 +55,17 @@ impl Note {
 /// The note for a finished recording, or what to tell the user when there is nothing worth keeping.
 /// Speech that gave no text is kept for its audio; a tap of the key or silence is not.
 pub fn from_recording(ms: i64, lang: &str, text: String, audio: &[f32]) -> Result<Note, &'static str> {
-    todo!()
+    let peak = audio.iter().fold(0f32, |a, v| a.max(v.abs()));
+    if text.is_empty() && (peak < 0.02 || audio.len() < 2 * RATE) {
+        return Err(if peak < 0.001 && audio.len() > RATE { "No sound from the microphone. Is it muted?" } else { "Didn't hear anything" });
+    }
+    Ok(Note { ms, lang: lang.into(), text })
 }
 
 /// The notes containing `q`, in any case.
 pub fn search(notes: &[Note], q: &str) -> Vec<Note> {
-    todo!()
+    let q = q.trim().to_lowercase();
+    notes.iter().filter(|n| n.text.to_lowercase().contains(&q)).cloned().collect()
 }
 
 // Written to a temporary file first: a crash never leaves half a note.

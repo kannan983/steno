@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - run: dnf -y install --setopt=install_weak_deps=False git gtk4-devel gtk4-layer-shell-devel gcc rust cargo gzip
+      - run: dnf -y install --disablerepo=fedora-cisco-openh264 --setopt=install_weak_deps=False git gtk4-devel gtk4-layer-shell-devel gcc rust cargo gzip
       - uses: actions/checkout@v4
       - run: ./models.sh models
       - run: STENO_MODELS="$PWD/models" cargo test --release

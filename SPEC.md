@@ -20,7 +20,7 @@ Turn speech into text quickly and privately. Open Steno or hold a key, talk, and
 | Dictates into other apps | Yes | No |
 | Notebook and steno pad | Yes | Yes |
 | Built with | Rust, GTK 4 | Rust, Tauri |
-| Status | Working on Hyprland | Planned |
+| Status | Working on Hyprland | Windows and macOS in testing; phones planned |
 
 ## Requirements
 
@@ -35,8 +35,8 @@ Status: **done** = built and checked, **partly** = works with the limits given, 
 | D3 | The pill never takes the focus from the app being dictated into | Done |
 | D4 | Text from a 10-second recording arrives within 1 second of releasing the key | Done: about 0.5 s on an Intel i7-13700H |
 | D5 | Every dictation is also saved as a note | Done |
-| D6 | A tap of the key, or silence, creates no note | Done |
-| D7 | If speech gives no text, the recording is still saved | Built, not yet tested |
+| D6 | A tap of the key, or silence, creates no note | Done, tested automatically |
+| D7 | If speech gives no text, the recording is still saved | Done, tested automatically |
 
 ### Speech
 
@@ -76,8 +76,9 @@ Status: **done** = built and checked, **partly** = works with the limits given, 
 |---|---|---|
 | P1 | `.rpm` for Fedora, `.deb` for Debian and Ubuntu | Planned |
 | P2 | Hold-to-talk on GNOME | Planned |
-| P3 | Steno Notes for Android and Windows | Planned |
-| P4 | Steno Notes for macOS | Planned |
+| P3 | Steno Notes for Windows | In testing: not yet tried on a real PC |
+| P4 | Steno Notes for macOS | In testing: not yet tried on a real Mac |
+| P7 | Steno Notes for Android | Planned |
 | P5 | Steno Notes for iOS | Planned: needs a paid Apple developer account |
 | P6 | Builds published on GitHub Releases, with the licences of everything they contain | Planned |
 
@@ -98,12 +99,15 @@ Status: **done** = built and checked, **partly** = works with the limits given, 
 
 ## Testing
 
-Today there is one automated test, for S4. The other "done" items were checked by hand or with scripts that are not in this repository yet.
-
-From here on, work is test first:
+Work is test first:
 
 1. Write a test named after the requirement, and see it fail.
 2. Write the code that makes it pass.
 3. Change the status in this file in the same commit.
 
-First tests to add: note files (N5, N7), search (N4), and recognition of a fixed English and a fixed Tamil recording (S1, S2).
+The tests run on Linux, Windows and macOS for every push. They cover S1, S2, S4, D5, D6, D7, N4 (search, recordings), N5, N7 and the conversion of microphone sound. The speech tests use one real English and one real Tamil recording.
+
+    ./models.sh models
+    STENO_MODELS="$PWD/models" cargo test --release
+
+Windows, shortcuts, pasting and the look are still checked by hand.
