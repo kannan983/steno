@@ -1,0 +1,45 @@
+window.steno { background: #ffffff; color: #1d2421; font-family: "Adwaita Sans", "Inter", "Noto Sans Tamil", sans-serif; font-size: 15px; }
+.steno label, .steno entry, .steno textview, .steno text { color: #1d2421; }
+.steno headerbar { background: #ffffff; box-shadow: none; border: none; min-height: 46px; }
+.steno.pad, .steno.pad headerbar { background: #eef4e6; }
+.steno .title { font-weight: 600; }
+.steno button { background: rgba(0,0,0,.07); border: none; box-shadow: none; border-radius: 7px; padding: 5px 12px; color: #1d2421; text-shadow: none; }
+.steno button:hover { background: rgba(0,0,0,.12); }
+.steno button:checked { background: #ffffff; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.steno button:disabled { opacity: .4; }
+.steno button:focus-visible, .steno entry:focus-within { outline: 2px solid #1f6b52; outline-offset: 1px; }
+.steno button.record { background: #1f6b52; }
+.steno.pad button.record, .steno button.record.on { background: #b63f36; }
+.steno button.record label { color: #ffffff; font-weight: 600; }
+.steno windowcontrols button { background: none; min-width: 24px; min-height: 24px; padding: 4px; }
+.steno .dim { color: #5c6660; font-size: 13px; }
+.steno .status { padding: 6px 16px; }
+
+.side { background: #f1f3f2; padding: 10px; }
+.side entry { background: rgba(0,0,0,.06); border: none; box-shadow: none; border-radius: 7px; margin-bottom: 10px; }
+.side list, .panel list { background: none; }
+.side row { border-radius: 7px; padding: 8px 11px; }
+.side row:selected { background: #d8e5df; }
+.note, .note text { background: #ffffff; font-size: 18px; }
+
+.sheet { background: #eef4e6; }
+.sheet .blank { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #b9cfae 31px, #b9cfae 32px); }
+.margin { background: #c8574e; min-width: 1px; }
+.entry { padding-bottom: 32px; }
+.sheet label { font-size: 17px; }
+.sheet label.time { color: #55684f; font-size: 14px; }
+.entry:hover { background: rgba(31,107,82,.07); }
+.pad .foot { border-top: 1px solid #b9cfae; padding: 10px 16px; }
+
+window.panel, window.pill { background: transparent; font-family: "Adwaita Sans", "Inter", "Noto Sans Tamil", sans-serif; }
+.panel .box { background: #20262b; border-radius: 12px; }
+.panel label, .panel entry, .panel text { color: #e8ecef; font-size: 15px; }
+.panel entry { background: none; border: none; box-shadow: none; outline: none; font-size: 19px; padding: 14px 20px; border-bottom: 1px solid #353d44; border-radius: 0; }
+.panel row { padding: 10px 20px; }
+.panel row:selected { background: #323c44; }
+.panel .dim { color: #95a1aa; font-size: 13px; }
+.panel .foot { border-top: 1px solid #353d44; padding: 10px 20px; }
+.pill .box { background: #171b19; border-radius: 99px; padding: 10px 18px; }
+.pill label { color: #ffffff; font-size: 15px; }
+.pill .lang { color: #9fb0a8; }
+.pill .dot { background: #e5483d; border-radius: 99px; min-width: 10px; min-height: 10px; }

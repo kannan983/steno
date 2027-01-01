@@ -1,0 +1,16 @@
+[package]
+name = "steno"
+version = "0.1.0"
+edition = "2024"
+description = "Hold a key, talk, and the text lands in the app you are using"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+gtk4-layer-shell = "0.9"
+tinyasr = { path = "../tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
